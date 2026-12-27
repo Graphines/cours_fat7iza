@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Swag Labs — Version corrigée (entraînement)</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 40px; }
+  .boite { background: white; max-width: 420px; margin: auto; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); text-align: center; }
+  h1 { color: #e2231a; }
+  .title { font-size: 22px; font-weight: bold; display: block; margin-bottom: 20px; }
+  input { display: block; width: 90%; margin: 10px auto; padding: 10px; font-size: 15px; }
+  button { background: #e2231a; color: white; border: none; padding: 10px 22px; font-size: 15px; border-radius: 4px; cursor: pointer; margin-top: 12px; }
+  button:hover { background: #b91a12; }
+  .error-message, #erreur-panier, #erreur-login { color: #b00020; background: #fdecea; border: 1px solid #b00020; padding: 8px; margin-top: 12px; border-radius: 4px; }
+  .shopping_cart_link { font-size: 26px; cursor: pointer; text-decoration: none; float: right; }
+  .shopping_cart_badge { background: #e2231a; color: white; font-size: 13px; border-radius: 50%; padding: 2px 7px; }
+  .inventory_item_name { font-weight: bold; margin: 14px 0 4px; }
+  .cart_list { min-height: 30px; }
+  .complete-header { color: #2e7d32; }
+</style>
+</head>
+<body>
+
+  <!-- Vue LOGIN -->
+  <div id="vue-login" class="boite">
+    <h1>Swag Labs</h1>
+    <input id="user-name" placeholder="Username">
+    <input id="password" type="password" placeholder="Password">
+    <button id="login-button">LOGIN</button>
+    <div id="erreur-login" style="display:none"></div>
+  </div>
+
+  <!-- Vue PRODUITS -->
+  <div id="vue-produits" class="boite" style="display:none">
+    <a class="shopping_cart_link">🛒<span class="shopping_cart_badge" style="display:none">1</span></a>
+    <span class="title">Products</span>
+    <div class="inventory_item_name">Sauce Labs Backpack</div>
+    <div>$29.99</div>
+    <button id="add-to-cart-sauce-labs-backpack">Add to cart</button>
+  </div>
+
+  <!-- Vue PANIER -->
+  <div id="vue-panier" class="boite" style="display:none">
+    <span class="title">Your Cart</span>
+    <div class="cart_list"></div>
+    <div id="erreur-panier" style="display:none"></div>
+    <button id="checkout">Checkout</button>
+  </div>
+
+  <!-- Vue INFORMATIONS -->
+  <div id="vue-infos" class="boite" style="display:none">
+    <span class="title">Checkout: Your Information</span>
+    <input id="first-name" placeholder="First Name">
+    <input id="last-name" placeholder="Last Name">
+    <input id="postal-code" placeholder="Zip/Postal Code">
+    <button id="continue">Continue</button>
+  </div>
+
+  <!-- Vue APERÇU -->
+  <div id="vue-apercu" class="boite" style="display:none">
+    <span class="title">Checkout: Overview</span>
+    <div class="inventory_item_name">Sauce Labs Backpack</div>
+    <button id="finish">Finish</button>
+  </div>
+
+  <!-- Vue CONFIRMATION -->
+  <div id="vue-confirmation" class="boite" style="display:none">
+    <h2 class="complete-header">Thank you for your order!</h2>
+  </div>
+
+<script>
+  var panier = 0;
+
+  function montrer(id) {
+    var vues = ['vue-login', 'vue-produits', 'vue-panier', 'vue-infos', 'vue-apercu', 'vue-confirmation'];
+    vues.forEach(function (v) { document.getElementById(v).style.display = 'none'; });
+    document.getElementById(id).style.display = 'block';
+  }
+
+  document.getElementById('login-button').addEventListener('click', function () {
+    var u = document.getElementById('user-name').value;
+    var p = document.getElementById('password').value;
+    if (u === 'standard_user' && p === 'secret_sauce') {
+      montrer('vue-produits');
+    } else {
+      var e = document.getElementById('erreur-login');
+      e.textContent = 'Epic sadface: Username and password do not match any user in this service';
+      e.style.display = 'block';
+    }
+  });
+
+  document.getElementById('add-to-cart-sauce-labs-backpack').addEventListener('click', function () {
+    panier = 1;
+    var badge = document.querySelector('.shopping_cart_badge');
+    badge.style.display = 'inline';
+    document.querySelector('.cart_list').innerHTML = '<div class="inventory_item_name">Sauce Labs Backpack</div>';
+  });
+
+  document.querySelector('.shopping_cart_link').addEventListener('click', function () {
+    montrer('vue-panier');
+  });
+
+  // LE BUG EST CORRIGÉ ICI : panier vide = checkout refusé
+  document.getElementById('checkout').addEventListener('click', function () {
+    if (panier === 0) {
+      var e = document.getElementById('erreur-panier');
+      e.textContent = 'Le panier est vide';
+      e.style.display = 'block';
+      // On reste sur la page du panier : le site refuse, comme il faut
+    } else {
+      montrer('vue-infos');
+    }
+  });
+
+  document.getElementById('continue').addEventListener('click', function () { montrer('vue-apercu'); });
+  document.getElementById('finish').addEventListener('click', function () { montrer('vue-confirmation'); });
+</script>
+
+</body>
+</html>
